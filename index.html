@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AquaPure Việt Nam — Hệ thống Mini-ERP Kế toán Quản trị</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+  <!-- MÀN HÌNH ĐĂNG NHẬP 6 TÀI KHOẢN (SUPABASE AUTH) -->
+  <div class="auth-overlay" id="authOverlay">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="brand-logo" style="width:46px;height:46px;font-size:18px;">AP</div>
+        <div>
+          <h2 style="margin:0;font-size:20px;">AquaPure Việt Nam — Mini-ERP</h2>
+          <div class="text-muted">Hệ thống Kế toán Quản trị tích hợp 5 Phòng ban (Supabase Cloud)</div>
+        </div>
+      </div>
+
+      <form id="loginForm" class="mt-4">
+        <div class="field-group mb-3">
+          <label for="loginEmail">Email tài khoản phòng ban</label>
+          <input class="text-input" id="loginEmail" type="email" required placeholder="ví dụ: giamdoc@aquapure.vn" />
+        </div>
+        <div class="field-group mb-3">
+          <label for="loginPassword">Mật khẩu</label>
+          <input class="text-input" id="loginPassword" type="password" required placeholder="Nhập mật khẩu..." />
+        </div>
+        <div id="loginError" class="callout callout-bad" style="display:none;margin-bottom:12px;"></div>
+        <button class="btn btn-primary w-full" type="submit" id="btnLoginSubmit">Đăng nhập hệ thống</button>
+      </form>
+
+      <div class="auth-quick">
+        <div class="text-muted mb-3" style="font-weight:600;">Điền nhanh 6 tài khoản (Mật khẩu chung: <code>AquaPure@2026</code>):</div>
+        <div class="quick-grid">
+          <button type="button" class="btn btn-sm btn-outline quick-acc" data-email="giamdoc@aquapure.vn">Ban Giám đốc (Toàn quyền)</button>
+          <button type="button" class="btn btn-sm btn-outline quick-acc" data-email="kinhdoanh@aquapure.vn">1. Phòng Kinh doanh</button>
+          <button type="button" class="btn btn-sm btn-outline quick-acc" data-email="muahang@aquapure.vn">2. Phòng Mua hàng & Kho</button>
+          <button type="button" class="btn btn-sm btn-outline quick-acc" data-email="sanxuat@aquapure.vn">3. Xưởng Sản xuất & QC</button>
+          <button type="button" class="btn btn-sm btn-outline quick-acc" data-email="nhansu@aquapure.vn">4. Phòng Nhân sự</button>
+          <button type="button" class="btn btn-sm btn-outline quick-acc" data-email="ketoan@aquapure.vn">5. Kế toán TC & Kỹ thuật</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ỨNG DỤNG CHÍNH -->
+  <div class="app-shell" id="appShell" style="display:none;">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo">AP</div>
+        <div class="brand-text">
+          <div class="brand-name">AquaPure ERP</div>
+          <div class="brand-sub">Kế toán Quản trị (EM 4736)</div>
+        </div>
+      </div>
+
+      <nav class="nav-scroll" id="sidebarNav"></nav>
+
+      <div class="sidebar-footer">
+        <div class="cloud-status" id="cloudStatus">☁ Đã kết nối Supabase</div>
+        <div class="data-actions mt-2">
+          <button class="btn btn-sm btn-outline" id="btnExportJson" title="Xuất dữ liệu ra file JSON">Xuất JSON</button>
+          <button class="btn btn-sm btn-outline" id="btnImportJson" title="Nạp bộ dữ liệu JSON lên Supabase">Nạp JSON</button>
+          <input type="file" id="fileImportJson" accept=".json" hidden />
+        </div>
+        <button class="btn btn-sm btn-ghost-danger w-full mt-2" id="btnLogout">Đăng xuất tài khoản</button>
+      </div>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu-btn" id="btnToggleSidebar" aria-label="Menu">☰</button>
+          <div>
+            <h1 class="page-title" id="pageTitle">Tổng quan hệ thống</h1>
+            <div class="page-subtitle" id="pageSubtitle">Nhà máy nước uống đóng chai AquaPure Việt Nam</div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="control-group">
+            <label for="globalPeriodSelect">Kỳ làm việc:</label>
+            <select id="globalPeriodSelect" class="select-input"></select>
+            <span id="globalPeriodBadge" class="badge badge-open">Đang mở</span>
+          </div>
+
+          <div class="control-group">
+            <span id="loggedUserBadge" class="badge badge-submitted">Đang tải...</span>
+            <button class="btn btn-sm btn-outline" id="btnSyncCloud" title="Tải lại dữ liệu mới nhất từ Supabase">↻ Đồng bộ</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-area" id="mainContent"></main>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="js/supabaseClient.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/accountingEngine.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/views/masterData.js"></script>
+  <script src="js/views/departments.js"></script>
+  <script src="js/views/periodClose.js"></script>
+  <script src="js/views/executive.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
