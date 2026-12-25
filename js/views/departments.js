@@ -182,7 +182,7 @@
         });
 
         body.innerHTML = `
-          <h3 class="card-title mb-3">Bảng Dự báo bán hàng 4 Quý (Năm dự toán)</h3>
+          <h3 class="card-title mb-3">Dự báo bán hàng 4 Quý — Năm 2027</h3>
           <div class="form-grid mb-3">
             <div class="field-group">
               <label>Tỷ lệ thu tiền ngay trong quý (%)</label>
@@ -197,7 +197,7 @@
             <table>
               <thead>
                 <tr>
-                  <th>Quý</th>
+                  <th>Quý (2027)</th>
                   <th>Sản phẩm</th>
                   <th class="num">SL bán dự kiến (chai)</th>
                   <th class="num">Giá bán dự kiến (đ/chai)</th>
@@ -207,7 +207,7 @@
               <tbody>
                 ${gridRows.map((r) => `
                   <tr data-q="${r.quarter}" data-sku="${r.sku_id}">
-                    <td><strong>Quý ${r.quarter}</strong></td>
+                    <td><strong>Quý ${r.quarter}/2027</strong></td>
                     <td>${r.sku_id} — ${r.sku_name}</td>
                     <td><input class="num-input ff-qty" type="number" ${locked ? "disabled" : ""} value="${r.forecast_qty}" /></td>
                     <td><input class="num-input ff-price" type="number" step="50" ${locked ? "disabled" : ""} value="${r.forecast_price}" /></td>
@@ -218,7 +218,7 @@
             </table>
           </div>
 
-          <h3 class="card-title mt-4 mb-3">Bảng Đơn hàng đặc biệt — Gia công nhãn riêng (OEM) (#5)</h3>
+          <h3 class="card-title mt-4 mb-3">Đơn hàng gia công nhãn riêng (OEM)</h3>
           <div class="form-grid">
             <div class="field-group">
               <label>Loại sản phẩm khách đặt</label>
@@ -358,19 +358,19 @@
               <input class="num-input" id="ppPay" type="number" ${locked ? "disabled" : ""} value="${pp.pay_current_pct}" />
             </div>
             <div class="field-group">
-              <label>Đơn giá mua vỏ PET bình quân (VNĐ/vỏ) (#6)</label>
+              <label>Đơn giá mua vỏ PET bình quân (VNĐ/vỏ)</label>
               <input class="num-input" id="ppBuyVo" type="number" step="10" ${locked ? "disabled" : ""} value="${pp.avg_bottle_buy_price}" />
             </div>
             <div class="field-group">
-              <label>Phí vận chuyển vỏ rỗng bình quân (VNĐ/vỏ) (#6)</label>
+              <label>Phí vận chuyển vỏ rỗng bình quân (VNĐ/vỏ)</label>
               <input class="num-input" id="ppFreightVo" type="number" step="5" ${locked ? "disabled" : ""} value="${pp.avg_bottle_freight_per_unit}" />
             </div>
             <div class="field-group">
-              <label>Đơn giá phôi nhựa PET dự kiến (VNĐ/phôi) (#6)</label>
+              <label>Đơn giá phôi nhựa PET dự kiến (VNĐ/phôi)</label>
               <input class="num-input" id="ppPreform" type="number" step="10" ${locked ? "disabled" : ""} value="${pp.pet_preform_unit_price}" />
             </div>
             <div class="field-group">
-              <label>Chiết khấu bị mất nếu ngừng dòng 350ml (VNĐ/năm) (#7)</label>
+              <label>Chiết khấu bị mất nếu ngừng dòng 350ml (VNĐ/năm)</label>
               <input class="num-input" id="ppDiscLoss" type="number" step="100000" ${locked ? "disabled" : ""} value="${pp.bulk_discount_loss_if_drop}" />
             </div>
           </div>
@@ -463,7 +463,7 @@
           <div class="form-grid">
             ${[0, 1, 2, 3].map((i) => `
               <div class="field-group">
-                <label>Quỹ giờ máy tối đa Quý ${i + 1} (giờ) (#5, #8)</label>
+                <label>Quỹ giờ máy tối đa Quý ${i + 1}/2027 (giờ)</label>
                 <input class="num-input pr-maxh" data-q="${i}" type="number" ${locked ? "disabled" : ""} value="${pp.quarterly_max_machine_hours[i] || 0}" />
               </div>
             `).join("")}
@@ -472,11 +472,11 @@
               <input class="num-input" id="prFgPct" type="number" ${locked ? "disabled" : ""} value="${pp.fg_target_stock_pct}" />
             </div>
             <div class="field-group">
-              <label>Điện năng biến đổi nếu tự thổi vỏ (VNĐ/vỏ) (#6)</label>
+              <label>Điện năng biến đổi nếu tự thổi vỏ (VNĐ/vỏ)</label>
               <input class="num-input" id="prBlowPow" type="number" step="5" ${locked ? "disabled" : ""} value="${pp.blow_molding_var_power_cost}" />
             </div>
             <div class="field-group">
-              <label>Định phí trực tiếp riêng chuyền 350ml (VNĐ/năm) (#7)</label>
+              <label>Định phí trực tiếp riêng chuyền 350ml (VNĐ/năm)</label>
               <input class="num-input" id="prDirect350" type="number" step="1000000" ${locked ? "disabled" : ""} value="${pp.direct_line_avoidable_fixed_350}" />
             </div>
           </div>
@@ -572,11 +572,11 @@
         body.innerHTML = `
           <div class="form-grid">
             <div class="field-group">
-              <label>Lương kỹ sư vận hành máy thổi vỏ mới (VNĐ/năm) (#6)</label>
+              <label>Lương kỹ sư vận hành máy thổi vỏ mới (VNĐ/năm)</label>
               <input class="num-input" id="hpEng" type="number" step="1000000" ${locked ? "disabled" : ""} value="${hp.blow_molding_engineer_salary}" />
             </div>
             <div class="field-group">
-              <label>Phần lương cắt giảm / điều chuyển được nếu ngừng dòng 350ml (VNĐ/năm) (#7)</label>
+              <label>Phần lương cắt giảm / điều chuyển được nếu ngừng dòng 350ml (VNĐ/năm)</label>
               <input class="num-input" id="hpDrop" type="number" step="1000000" ${locked ? "disabled" : ""} value="${hp.avoidable_salary_if_drop_350}" />
             </div>
           </div>
@@ -632,7 +632,7 @@
               <input class="num-input" id="fnFsgaDep" type="number" step="1000000" ${locked ? "disabled" : ""} value="${ex.fixed_sga_depreciation}" />
             </div>
             <div class="field-group">
-              <label>Định phí chung phân bổ không tránh được (VNĐ) (#7)</label>
+              <label>Định phí chung phân bổ không tránh được (VNĐ)</label>
               <input class="num-input" id="fnShared" type="number" step="1000000" ${locked ? "disabled" : ""} value="${ex.shared_unavoidable_fixed}" />
             </div>
           </div>
@@ -656,25 +656,25 @@
       (body, state, locked) => {
         const fa = state.finance_assumptions;
         body.innerHTML = `
-          <h3 class="card-title mb-3">Số dư đầu kỳ Bảng CĐKT & Chính sách tiền mặt (#2)</h3>
+          <h3 class="card-title mb-3">Số dư đầu năm 2027 (chuyển từ cuối năm 2026) & Chính sách tiền mặt</h3>
           <div class="form-grid mb-3">
-            <div class="field-group"><label>Tiền mặt đầu kỳ (VNĐ)</label><input class="num-input" id="faCash" type="number" ${locked ? "disabled" : ""} value="${fa.opening_cash}" /></div>
-            <div class="field-group"><label>Phải thu KH đầu kỳ (VNĐ)</label><input class="num-input" id="faAr" type="number" ${locked ? "disabled" : ""} value="${fa.opening_ar}" /></div>
-            <div class="field-group"><label>Phải trả NCC đầu kỳ (VNĐ)</label><input class="num-input" id="faAp" type="number" ${locked ? "disabled" : ""} value="${fa.opening_ap}" /></div>
-            <div class="field-group"><label>Tồn kho NVL đầu kỳ (VNĐ)</label><input class="num-input" id="faNvl" type="number" ${locked ? "disabled" : ""} value="${fa.opening_inventory_nvl}" /></div>
-            <div class="field-group"><label>TSCĐ thuần đầu kỳ (VNĐ)</label><input class="num-input" id="faFa" type="number" ${locked ? "disabled" : ""} value="${fa.opening_fixed_assets_net}" /></div>
-            <div class="field-group"><label>Vốn góp CSH đầu kỳ (VNĐ)</label><input class="num-input" id="faEq" type="number" ${locked ? "disabled" : ""} value="${fa.opening_equity}" /></div>
-            <div class="field-group"><label>LN chưa phân phối đầu kỳ (VNĐ)</label><input class="num-input" id="faRe" type="number" ${locked ? "disabled" : ""} value="${fa.opening_retained_earnings}" /></div>
+            <div class="field-group"><label>Tiền mặt đầu năm 2027 (VNĐ)</label><input class="num-input" id="faCash" type="number" ${locked ? "disabled" : ""} value="${fa.opening_cash}" /></div>
+            <div class="field-group"><label>Phải thu KH đầu năm 2027 (VNĐ)</label><input class="num-input" id="faAr" type="number" ${locked ? "disabled" : ""} value="${fa.opening_ar}" /></div>
+            <div class="field-group"><label>Phải trả NCC đầu năm 2027 (VNĐ)</label><input class="num-input" id="faAp" type="number" ${locked ? "disabled" : ""} value="${fa.opening_ap}" /></div>
+            <div class="field-group"><label>Tồn kho NVL đầu năm 2027 (VNĐ)</label><input class="num-input" id="faNvl" type="number" ${locked ? "disabled" : ""} value="${fa.opening_inventory_nvl}" /></div>
+            <div class="field-group"><label>TSCĐ thuần đầu năm 2027 (VNĐ)</label><input class="num-input" id="faFa" type="number" ${locked ? "disabled" : ""} value="${fa.opening_fixed_assets_net}" /></div>
+            <div class="field-group"><label>Vốn góp CSH đầu năm 2027 (VNĐ)</label><input class="num-input" id="faEq" type="number" ${locked ? "disabled" : ""} value="${fa.opening_equity}" /></div>
+            <div class="field-group"><label>LN chưa phân phối đầu năm 2027 (VNĐ)</label><input class="num-input" id="faRe" type="number" ${locked ? "disabled" : ""} value="${fa.opening_retained_earnings}" /></div>
             <div class="field-group"><label>Tồn quỹ tiền mặt tối thiểu (VNĐ)</label><input class="num-input" id="faMinCash" type="number" ${locked ? "disabled" : ""} value="${fa.min_cash_balance}" /></div>
             <div class="field-group"><label>Lãi suất vay ngắn hạn (%/năm)</label><input class="num-input" id="faRate" type="number" step="0.5" ${locked ? "disabled" : ""} value="${fa.loan_interest_rate_pct}" /></div>
           </div>
 
-          <h3 class="card-title mt-4 mb-3">Mục tiêu Định giá ROI (#3) & Đầu tư máy thổi vỏ (#6)</h3>
+          <h3 class="card-title mt-4 mb-3">Mục tiêu Định giá ROI & Đầu tư máy thổi vỏ</h3>
           <div class="form-grid">
-            <div class="field-group"><label>Tổng vốn đầu tư (VNĐ) (#3)</label><input class="num-input" id="faCap" type="number" ${locked ? "disabled" : ""} value="${fa.invested_capital}" /></div>
-            <div class="field-group"><label>Tỷ lệ hoàn vốn mục tiêu ROI (%) (#3)</label><input class="num-input" id="faRoi" type="number" ${locked ? "disabled" : ""} value="${fa.target_roi_pct}" /></div>
-            <div class="field-group"><label>Nguyên giá máy thổi vỏ mới (VNĐ) (#6)</label><input class="num-input" id="faBlowCost" type="number" ${locked ? "disabled" : ""} value="${fa.new_blow_machine_cost}" /></div>
-            <div class="field-group"><label>Số năm sử dụng máy thổi (#6)</label><input class="num-input" id="faBlowYrs" type="number" ${locked ? "disabled" : ""} value="${fa.useful_life_years}" /></div>
+            <div class="field-group"><label>Tổng vốn đầu tư (VNĐ)</label><input class="num-input" id="faCap" type="number" ${locked ? "disabled" : ""} value="${fa.invested_capital}" /></div>
+            <div class="field-group"><label>Tỷ lệ hoàn vốn mục tiêu ROI (%)</label><input class="num-input" id="faRoi" type="number" ${locked ? "disabled" : ""} value="${fa.target_roi_pct}" /></div>
+            <div class="field-group"><label>Nguyên giá máy thổi vỏ mới (VNĐ)</label><input class="num-input" id="faBlowCost" type="number" ${locked ? "disabled" : ""} value="${fa.new_blow_machine_cost}" /></div>
+            <div class="field-group"><label>Số năm sử dụng máy thổi</label><input class="num-input" id="faBlowYrs" type="number" ${locked ? "disabled" : ""} value="${fa.useful_life_years}" /></div>
           </div>
         `;
         return () => {
