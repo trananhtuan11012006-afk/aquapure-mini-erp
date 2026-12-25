@@ -63,54 +63,54 @@
 
     container.innerHTML = `
       <div class="callout">
-        Chào mừng đến với <strong>Hệ thống Mini-ERP hướng Kế toán Quản trị — AquaPure Việt Nam</strong>. Hệ thống tích hợp dữ liệu từ <strong>5 phòng ban tác nghiệp</strong> qua <strong>Trung tâm Chốt kỳ</strong> để phục vụ <strong>BCTC hiện tại</strong> và <strong>8 báo cáo / quyết định cấp cao</strong> (Chương 3–8, học phần EM 4736).
+        <strong>Hệ thống Quản trị Nội bộ AquaPure Việt Nam</strong> — Tích hợp dữ liệu từ 5 phòng ban qua quy trình Chốt kỳ để tổng hợp Báo cáo tài chính năm 2026, lập Dự toán năm 2027 và hỗ trợ ra quyết định điều hành.
       </div>
 
       <div class="grid-4 mb-3">
         <div class="kpi-card">
-          <div class="kpi-label">Kỳ kế toán đã khóa sổ</div>
+          <div class="kpi-label">Kỳ kế toán năm 2026 đã khóa sổ</div>
           <div class="kpi-value kpi-primary">${closedCount} / ${state.periods.length}</div>
           <div class="kpi-sub">Chu kỳ 12 tháng năm 2026</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Tổng chứng từ 5 phòng ban</div>
           <div class="kpi-value">${Store.fmtNum(totalEntries)}</div>
-          <div class="kpi-sub">${totalEntries === 0 ? "Chưa có dữ liệu — sẵn sàng nạp" : "Đã ghi nhận vào kho dữ liệu"}</div>
+          <div class="kpi-sub">${totalEntries === 0 ? "Chưa có dữ liệu" : "Đã đồng bộ trên hệ thống"}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Doanh thu cả năm (Thực tế)</div>
+          <div class="kpi-label">Doanh thu năm 2026 (Thực tế)</div>
           <div class="kpi-value">${bctc.hasData ? Store.fmtTrieu(bctc.totalRevenue) : "0 trđ"}</div>
           <div class="kpi-sub">${bctc.hasData ? Store.fmtNum(bctc.totalQtySold) + " chai tiêu thụ" : "Chưa có số liệu bán hàng"}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Lợi nhuận HĐ SXKD (Thực tế)</div>
+          <div class="kpi-label">Lợi nhuận HĐ SXKD năm 2026</div>
           <div class="kpi-value ${bctc.operatingProfit >= 0 ? "kpi-good" : "kpi-bad"}">${bctc.hasData ? Store.fmtTrieu(bctc.operatingProfit) : "0 trđ"}</div>
-          <div class="kpi-sub">${bctc.hasData ? "Tỷ lệ SDĐP: " + Store.fmtPct(bctc.cmRatio) : "Chờ dữ liệu 5 phòng ban"}</div>
+          <div class="kpi-sub">${bctc.hasData ? "Tỷ lệ số dư đảm phí: " + Store.fmtPct(bctc.cmRatio) : "Chờ dữ liệu 5 phòng ban"}</div>
         </div>
       </div>
 
       <div class="grid-2">
         <div class="card">
-          <h2 class="card-title">Quy trình vận hành 4 bước trên nền tảng</h2>
+          <h2 class="card-title">Luồng vận hành hệ thống</h2>
           <ol style="margin:10px 0 0 18px;padding:0;line-height:1.8;">
-            <li><strong>Thiết lập dữ liệu nền:</strong> Rà soát danh mục 3 cỡ chai, 5 vật tư và <em>Bảng Định mức chuẩn</em>.</li>
-            <li><strong>5 Phòng ban nhập liệu:</strong> Chuyển vai trò ở góc trên, vào từng cổng phòng ban nhập số liệu Thực tế & Kế hoạch rồi bấm <em>Gửi duyệt</em>.</li>
-            <li><strong>Trung tâm Chốt kỳ:</strong> Kiểm tra checklist 5 phòng ban và bấm <em>Chốt kỳ & Tổng hợp báo cáo</em>.</li>
-            <li><strong>Ban Giám đốc ra quyết định:</strong> Xem BCTC và 8 màn hình phân tích/quyết định kèm mô phỏng giả định.</li>
+            <li><strong>Dữ liệu nền:</strong> Quản lý danh mục sản phẩm, vật tư và định mức kỹ thuật chuẩn.</li>
+            <li><strong>Nhập liệu phòng ban:</strong> 5 phòng ban nhập chứng từ thực tế năm 2026 & kế hoạch năm 2027.</li>
+            <li><strong>Chốt kỳ kế toán:</strong> Kiểm tra tiến độ nộp liệu và khóa sổ từng kỳ.</li>
+            <li><strong>Báo cáo & Điều hành:</strong> Theo dõi kết quả kinh doanh, dự toán 2027 và mô phỏng quyết định.</li>
           </ol>
         </div>
 
         <div class="card">
-          <h2 class="card-title">Lối tắt nhanh tới 8 Báo cáo & Quyết định</h2>
+          <h2 class="card-title">Truy cập nhanh báo cáo điều hành</h2>
           <div class="grid-2 mt-2">
-            <button class="btn btn-outline" onclick="window.AquaERP.App.navigate('exec_cvp')">#1. Hòa vốn CVP & DOL</button>
-            <button class="btn btn-outline" onclick="window.AquaERP.App.navigate('exec_budget')">#2. Dự toán 4 quý & Tiền</button>
-            <button class="btn btn-outline" onclick="window.AquaERP.App.navigate('exec_pricing')">#3. Định giá bán ROI</button>
-            <button class="btn btn-outline" onclick="window.AquaERP.App.navigate('exec_variance')">#4. Kiểm soát biến động</button>
-            <button class="btn btn-outline" onclick="window.AquaERP.App.navigate('exec_special')">#5. Đơn hàng đặc biệt</button>
-            <button class="btn btn-outline" onclick="window.AquaERP.App.navigate('exec_makebuy')">#6. Tự thổi vỏ vs Mua ngoài</button>
-            <button class="btn btn-outline" onclick="window.AquaERP.App.navigate('exec_keepdrop')">#7. Giữ hay Ngừng 350ml</button>
-            <button class="btn btn-outline" onclick="window.AquaERP.App.navigate('exec_constrained')">#8. Giới hạn giờ máy</button>
+            <button class="btn btn-outline" onclick="window.AquaERP.App.navigate('exec_cvp')">Hòa vốn CVP & Đòn bẩy</button>
+            <button class="btn btn-outline" onclick="window.AquaERP.App.navigate('exec_budget')">Dự toán 2027 & Dòng tiền</button>
+            <button class="btn btn-outline" onclick="window.AquaERP.App.navigate('exec_pricing')">Định giá bán dài hạn</button>
+            <button class="btn btn-outline" onclick="window.AquaERP.App.navigate('exec_variance')">Kiểm soát biến động</button>
+            <button class="btn btn-outline" onclick="window.AquaERP.App.navigate('exec_special')">Đơn hàng gia công (OEM)</button>
+            <button class="btn btn-outline" onclick="window.AquaERP.App.navigate('exec_makebuy')">Tự thổi vỏ vs Mua ngoài</button>
+            <button class="btn btn-outline" onclick="window.AquaERP.App.navigate('exec_keepdrop')">Giữ hay Ngừng 350ml</button>
+            <button class="btn btn-outline" onclick="window.AquaERP.App.navigate('exec_constrained')">Tối ưu giờ máy cao điểm</button>
           </div>
         </div>
       </div>
@@ -127,8 +127,8 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Báo cáo Kết quả Kinh doanh hiện tại (#BCTC)</h2>
-            <p class="card-desc">Hiển thị song song dạng Số dư đảm phí (KTQT) và dạng Truyền thống (KTTC)</p>
+            <h2 class="card-title">Báo cáo Kết quả Kinh doanh — Năm 2026</h2>
+            <p class="card-desc">Tổng hợp theo số dư đảm phí và cơ cấu đóng góp từng dòng sản phẩm</p>
           </div>
           <select class="select-input" id="selBctcScope">
             <option value="year" ${uiState.bctcScope === "year" ? "selected" : ""}>Cả năm 2026</option>
@@ -211,7 +211,7 @@
       ${!res.hasData ? `<div class="card">${emptyBox("Chưa đủ dữ liệu để phân tích Hòa vốn (CVP)", "Cần có dữ liệu bán hàng và chi phí thực tế từ 5 phòng ban.")}</div>` : `
         <div class="whatif-panel">
           <div class="flex justify-between items-center" style="flex-wrap:wrap;gap:10px;">
-            <strong>Mô phỏng độ nhạy & Tách chi phí hỗn hợp (Chương 3 & 4)</strong>
+            <strong>Mô phỏng độ nhạy & Tách chi phí hỗn hợp</strong>
             <div class="flex items-center gap-2">
               <label style="font-size:12px;">PP tách CP hỗn hợp:</label>
               <select class="select-input" id="selCvpMethod">
@@ -329,6 +329,10 @@
     container.innerHTML = `
       ${lineageBar(["Dữ liệu nền", "Kinh doanh", "Sản xuất", "Mua hàng", "Nhân sự", "Kế toán TC"])}
       ${!res.hasData ? `<div class="card">${emptyBox("Chưa có dữ liệu Dự báo bán hàng 4 quý", "Vào Phòng Kinh doanh → Tab 2 (Kế hoạch) để nhập Dự báo 4 quý hoặc nạp bộ dữ liệu mẫu JSON.")}</div>` : `
+        <div class="callout">
+          <strong>Kỳ dự toán: Năm 2027 (Quý 1 – Quý 4/2027).</strong> Số liệu được lập tự động dựa trên số dư tồn kho & công nợ cuối năm 2026 chuyển sang, kết hợp với Dự báo bán hàng 2027 và Định mức chuẩn của 5 phòng ban.
+        </div>
+
         <div class="whatif-panel">
           <div class="slider-row">
             <div class="slider-item">
@@ -340,9 +344,9 @@
 
         <div class="card">
           <div class="tabs">
-            <button class="tab-btn ${uiState.budgetTab === "cash" ? "active" : ""}" data-bt="cash">Bảng 10: Dự toán Tiền mặt</button>
-            <button class="tab-btn ${uiState.budgetTab === "ops" ? "active" : ""}" data-bt="ops">Bảng 1–9: Tiêu thụ, SX, Vật tư, Lương, SXC</button>
-            <button class="tab-btn ${uiState.budgetTab === "fs" ? "active" : ""}" data-bt="fs">Bảng 11 & 12: KQKD & Bảng CĐKT Dự toán</button>
+            <button class="tab-btn ${uiState.budgetTab === "cash" ? "active" : ""}" data-bt="cash">Dự toán Tiền mặt 2027</button>
+            <button class="tab-btn ${uiState.budgetTab === "ops" ? "active" : ""}" data-bt="ops">Dự toán Vận hành 2027 (Tiêu thụ, SX, Vật tư, Lương, SXC)</button>
+            <button class="tab-btn ${uiState.budgetTab === "fs" ? "active" : ""}" data-bt="fs">Báo cáo Tài chính Dự toán 2027</button>
           </div>
           <div id="budgetTabContent"></div>
         </div>
@@ -367,26 +371,26 @@
       const totalBorrow = res.cashBudget.reduce((a, c) => a + c.borrow, 0);
       box.innerHTML = `
         <div class="chart-box mb-3">${Charts.renderCashFlowChart(res.cashBudget)}</div>
-        ${totalBorrow > 0 ? `<div class="callout callout-warn"><strong>Cảnh báo dòng tiền:</strong> Hệ thống phát hiện quý có tồn quỹ dưới mức tối thiểu và tự động đề xuất vay ngắn hạn tổng cộng <strong>${Store.fmtTrieu(totalBorrow)}</strong>.</div>` : `<div class="callout callout-good">Dòng tiền 4 quý an toàn, không cần vay bổ sung.</div>`}
+        ${totalBorrow > 0 ? `<div class="callout callout-warn"><strong>Cảnh báo dòng tiền năm 2027:</strong> Hệ thống phát hiện quý có tồn quỹ dưới mức tối thiểu và tự động đề xuất vay ngắn hạn tổng cộng <strong>${Store.fmtTrieu(totalBorrow)}</strong>.</div>` : `<div class="callout callout-good">Dòng tiền 4 quý năm 2027 an toàn, không cần vay bổ sung.</div>`}
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Chỉ tiêu (triệu VNĐ)</th><th class="num">Quý 1</th><th class="num">Quý 2</th><th class="num">Quý 3</th><th class="num">Quý 4</th></tr>
+              <tr><th>Chỉ tiêu dòng tiền (triệu VNĐ)</th><th class="num">Quý 1/2027</th><th class="num">Quý 2/2027</th><th class="num">Quý 3/2027</th><th class="num">Quý 4/2027</th></tr>
             </thead>
             <tbody>
-              <tr><td>1. Tiền tồn đầu quý</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.begCash)}</td>`).join("")}</tr>
-              <tr><td>2. Tiền thu từ khách hàng (Bảng 1B)</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.receipts)}</td>`).join("")}</tr>
-              <tr class="row-highlight"><td>I. Tổng tiền sẵn có</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.available)}</td>`).join("")}</tr>
-              <tr><td>Chi trả mua vật tư (Bảng 4)</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.payMat)}</td>`).join("")}</tr>
-              <tr><td>Chi lương NCTT (Bảng 5)</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.payLabor)}</td>`).join("")}</tr>
-              <tr><td>Chi SXC bằng tiền (Bảng 6 — đã bỏ khấu hao)</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.payOh)}</td>`).join("")}</tr>
-              <tr><td>Chi BH & QLDN bằng tiền (Bảng 9)</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.paySga)}</td>`).join("")}</tr>
-              <tr><td>Chi mua MMTB & Cổ tức</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.capex + c.dividend)}</td>`).join("")}</tr>
-              <tr class="row-highlight"><td>II. Tổng tiền chi trong quý</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.totalOut)}</td>`).join("")}</tr>
-              <tr><td>III. Cân đối thu chi (I − II)</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.surplusDeficit)}</td>`).join("")}</tr>
+              <tr><td>Tiền tồn đầu quý (Q1 chuyển từ cuối năm 2026)</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.begCash)}</td>`).join("")}</tr>
+              <tr><td>Tiền thu từ khách hàng</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.receipts)}</td>`).join("")}</tr>
+              <tr class="row-highlight"><td>Tổng tiền sẵn có trong quý</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.available)}</td>`).join("")}</tr>
+              <tr><td>Chi trả nhà cung cấp vật tư</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.payMat)}</td>`).join("")}</tr>
+              <tr><td>Chi lương nhân công trực tiếp</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.payLabor)}</td>`).join("")}</tr>
+              <tr><td>Chi sản xuất chung bằng tiền (đã loại khấu hao)</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.payOh)}</td>`).join("")}</tr>
+              <tr><td>Chi bán hàng & quản lý bằng tiền</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.paySga)}</td>`).join("")}</tr>
+              <tr><td>Chi mua máy móc thiết bị & Cổ tức</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.capex + c.dividend)}</td>`).join("")}</tr>
+              <tr class="row-highlight"><td>Tổng tiền chi trong quý</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.totalOut)}</td>`).join("")}</tr>
+              <tr><td>Cân đối thu chi trước tài trợ</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.surplusDeficit)}</td>`).join("")}</tr>
               <tr><td>Vay ngắn hạn đầu quý</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.borrow)}</td>`).join("")}</tr>
               <tr><td>Trả nợ gốc & Lãi vay</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.repayPrincipal + c.payInterest)}</td>`).join("")}</tr>
-              <tr class="row-total"><td>V. Tiền tồn cuối quý</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.endCash)}</td>`).join("")}</tr>
+              <tr class="row-total"><td>Tiền tồn cuối quý</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.endCash)}</td>`).join("")}</tr>
             </tbody>
           </table>
         </div>
@@ -396,18 +400,18 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Bảng dự toán bộ phận</th><th class="num">Quý 1</th><th class="num">Quý 2</th><th class="num">Quý 3</th><th class="num">Quý 4</th></tr>
+              <tr><th>Chỉ tiêu dự toán bộ phận</th><th class="num">Quý 1/2027</th><th class="num">Quý 2/2027</th><th class="num">Quý 3/2027</th><th class="num">Quý 4/2027</th></tr>
             </thead>
             <tbody>
-              <tr><td>1A. Sản lượng tiêu thụ dự kiến (chai)</td>${res.quarters.map((q) => `<td class="num">${Store.fmtNum(q.salesQty)}</td>`).join("")}</tr>
-              <tr><td>1A. Doanh thu dự toán</td>${res.quarters.map((q) => `<td class="num">${Store.fmtTrieu(q.salesRev)}</td>`).join("")}</tr>
-              <tr><td>2. Sản lượng cần sản xuất (chai)</td>${res.prodBudget.map((p) => `<td class="num">${Store.fmtNum(p.prodQty)}</td>`).join("")}</tr>
-              <tr><td>3. Chi phí mua vật tư dự kiến</td>${res.matBudget.map((m) => `<td class="num">${Store.fmtTrieu(m.purchaseCost)}</td>`).join("")}</tr>
-              <tr><td>5. Chi phí nhân công trực tiếp</td>${res.laborBudget.map((l) => `<td class="num">${Store.fmtTrieu(l.cost)}</td>`).join("")}</tr>
-              <tr><td>6. Tổng chi phí sản xuất chung</td>${res.ohBudget.map((o) => `<td class="num">${Store.fmtTrieu(o.totalOh)}</td>`).join("")}</tr>
-              <tr><td>7. Giá trị TP tồn cuối quý</td>${res.fgInventoryBudget.map((f) => `<td class="num">${Store.fmtTrieu(f.endFgVal)}</td>`).join("")}</tr>
-              <tr><td>8. Giá vốn hàng bán dự kiến</td>${res.cogsBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.cogs)}</td>`).join("")}</tr>
-              <tr><td>9. Tổng CP Bán hàng & QLDN</td>${res.sgaBudget.map((s) => `<td class="num">${Store.fmtTrieu(s.totalSga)}</td>`).join("")}</tr>
+              <tr><td>Sản lượng tiêu thụ dự kiến (chai)</td>${res.quarters.map((q) => `<td class="num">${Store.fmtNum(q.salesQty)}</td>`).join("")}</tr>
+              <tr><td>Doanh thu tiêu thụ dự toán</td>${res.quarters.map((q) => `<td class="num">${Store.fmtTrieu(q.salesRev)}</td>`).join("")}</tr>
+              <tr><td>Sản lượng cần sản xuất (chai)</td>${res.prodBudget.map((p) => `<td class="num">${Store.fmtNum(p.prodQty)}</td>`).join("")}</tr>
+              <tr><td>Chi phí mua vật tư dự kiến</td>${res.matBudget.map((m) => `<td class="num">${Store.fmtTrieu(m.purchaseCost)}</td>`).join("")}</tr>
+              <tr><td>Chi phí nhân công trực tiếp</td>${res.laborBudget.map((l) => `<td class="num">${Store.fmtTrieu(l.cost)}</td>`).join("")}</tr>
+              <tr><td>Tổng chi phí sản xuất chung</td>${res.ohBudget.map((o) => `<td class="num">${Store.fmtTrieu(o.totalOh)}</td>`).join("")}</tr>
+              <tr><td>Giá trị thành phẩm tồn cuối quý</td>${res.fgInventoryBudget.map((f) => `<td class="num">${Store.fmtTrieu(f.endFgVal)}</td>`).join("")}</tr>
+              <tr><td>Giá vốn hàng bán dự kiến</td>${res.cogsBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.cogs)}</td>`).join("")}</tr>
+              <tr><td>Tổng chi phí bán hàng & quản lý</td>${res.sgaBudget.map((s) => `<td class="num">${Store.fmtTrieu(s.totalSga)}</td>`).join("")}</tr>
             </tbody>
           </table>
         </div>
@@ -418,14 +422,14 @@
       box.innerHTML = `
         <div class="grid-2">
           <div>
-            <h3 class="card-title mb-3">Bảng 11: Dự toán Báo cáo KQKD cả năm</h3>
+            <h3 class="card-title mb-3">Báo cáo KQKD Dự toán — Cả năm 2027</h3>
             <div class="table-wrap">
               <table>
                 <tbody>
                   <tr><td>Doanh thu dự toán</td><td class="num">${Store.fmtTrieu(is.yearRev)}</td></tr>
                   <tr><td>Giá vốn hàng bán</td><td class="num">${Store.fmtTrieu(is.yearCogs)}</td></tr>
                   <tr class="row-highlight"><td>Lợi nhuận gộp</td><td class="num">${Store.fmtTrieu(is.yearGross)}</td></tr>
-                  <tr><td>Chi phí Bán hàng & QLDN</td><td class="num">${Store.fmtTrieu(is.yearSga)}</td></tr>
+                  <tr><td>Chi phí Bán hàng & Quản lý</td><td class="num">${Store.fmtTrieu(is.yearSga)}</td></tr>
                   <tr><td>Chi phí lãi vay</td><td class="num">${Store.fmtTrieu(is.totalInterestYear)}</td></tr>
                   <tr class="row-total"><td>Lợi nhuận thuần từ HĐ SXKD</td><td class="num">${Store.fmtTrieu(is.yearNetProfit)}</td></tr>
                 </tbody>
@@ -433,7 +437,7 @@
             </div>
           </div>
           <div>
-            <h3 class="card-title mb-3">Bảng 12: Dự toán Bảng CĐKT cuối năm</h3>
+            <h3 class="card-title mb-3">Bảng Cân đối Kế toán Dự toán — Cuối năm 2027</h3>
             <div class="table-wrap">
               <table>
                 <tbody>
@@ -479,7 +483,7 @@
         </div>
 
         <div class="card">
-          <h2 class="card-title mb-3">So sánh 2 Phương pháp Định giá & Khung giá 3 mốc (Chương 7)</h2>
+          <h2 class="card-title mb-3">Khung giá bán 3 mốc & So sánh 2 phương pháp định giá</h2>
           <p class="card-desc mb-3">Vốn đầu tư: <strong>${Store.fmtTrieu(res.investedCapital)}</strong> · Lợi nhuận ROI mong muốn: <strong>${Store.fmtTrieu(res.targetReturnTotal)}</strong> (Hai phương pháp luôn cho cùng mức Giá bán mục tiêu)</p>
           <div class="table-wrap">
             <table>
@@ -532,8 +536,8 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Báo cáo Kiểm soát Biến động & Quy trách nhiệm (Chương 6)</h2>
-              <p class="card-desc">Quy ước: Biến động chi phí &lt; 0 là Tốt; Biến động doanh thu &gt; 0 là Tốt</p>
+              <h2 class="card-title">Báo cáo Kiểm soát Biến động & Trách nhiệm Bộ phận — Năm 2026</h2>
+              <p class="card-desc">Chi phí thực tế thấp hơn định mức là Tốt (T); cao hơn định mức là Không tốt (X)</p>
             </div>
             <div class="flex gap-2">
               <select class="select-input" id="selVarMethod">
