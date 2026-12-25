@@ -106,21 +106,30 @@
     };
   }
 
-  // Lọc danh sách period_id theo phạm vi (1 tháng, 1 quý, hoặc cả năm)
-  function resolvePeriodIds(state, scope) {
+  // Lọc danh sách period_id theo phạm vi (1 tháng, 1 quý, hoặc cả năm của năm đang chọn)
+  function resolvePeriodIds(state, scope, year) {
+    const activePeriod = state.periods.find((p) => p.period_id === state.active_period_id) || state.periods[0];
+    const targetYear = Number(year) || (activePeriod ? Number(activePeriod.year) : 2026);
+    const yearPeriods = state.periods.filter((p) => Number(p.year) === targetYear);
+
     if (!scope || scope === "year") {
-      return state.periods.map((p) => p.period_id);
+      return yearPeriods.map((p) => p.period_id);
     }
     if (scope.startsWith("Q")) {
       const q = Number(scope.slice(1));
-      return state.periods.filter((p) => p.quarter === q).map((p) => p.period_id);
+      return yearPeriods.filter((p) => Number(p.quarter) === q).map((p) => p.period_id);
     }
     return [scope];
   }
 
+  function getForecastsForYear(state, budgetYear) {
+    const y = Number(budgetYear) || (window.AquaERP.Store.getActiveYear() + 1);
+    return (state.sales_forecasts || []).filter((f) => (Number(f.budget_year) || 2027) === y);
+  }
+
   // #BCTC: Báo cáo tài chính & Báo cáo theo Số dư đảm phí
-  function computeBCTC(state, scope) {
-    const pids = resolvePeriodIds(state, scope);
+  function computeBCTC(state, scope, year) {
+    const pids = resolvePeriodIds(state, scope, year);
     const sales = state.sales_entries.filter((r) => pids.includes(r.period_id));
     const procs = state.procurement_entries.filter((r) => pids.includes(r.period_id));
     const prods = state.production_logs.filter((r) => pids.includes(r.period_id));
@@ -332,11 +341,12 @@
     };
   }
 
-  // #2: Dự toán tổng thể 4 Quý (12 bảng liên hoàn) & Cân đối dòng tiền
+  // #2: Dự toán tổng thể 4 Quý & Cân đối dòng tiền (lập cho Năm đang xem + 1)
   function computeMasterBudget(state, overrides) {
-    const forecasts = state.sales_forecasts;
+    const budgetYear = (overrides && overrides.budgetYear) || (window.AquaERP.Store.getActiveYear() + 1);
+    const forecasts = getForecastsForYear(state, budgetYear);
     if (!forecasts || forecasts.length === 0) {
-      return { hasData: false };
+      return { hasData: false, budgetYear };
     }
 
     const fa = state.finance_assumptions;
@@ -399,8 +409,9 @@
     });
     const endingAR = quarters[3].salesRev * collectNext;
 
-    // Bảng 2: Dự toán Sản xuất
-    const lastLogs = state.production_logs.filter((l) => l.period_id === "2026-T12");
+    // Bảng 2: Dự toán Sản xuất (tồn đầu kỳ Q1 lấy từ tồn cuối tháng 12 năm liền trước)
+    const prevDecPid = `${budgetYear - 1}-T12`;
+    const lastLogs = state.production_logs.filter((l) => l.period_id === prevDecPid);
     const openFgQty = sum(lastLogs, (l) => l.ending_fg_qty) || Math.round(quarters[0].salesQty * fgPct);
     const prodBudget = [];
     let prevEndFg = openFgQty;
@@ -578,6 +589,7 @@
 
     return {
       hasData: true,
+      budgetYear,
       quarters,
       cashReceipts,
       prodBudget,
@@ -620,8 +632,9 @@
     const roiPct = opts && opts.roiPct !== undefined ? opts.roiPct : (fa.target_roi_pct || 20);
     const volScale = opts && opts.volScalePct !== undefined ? 1 + opts.volScalePct / 100 : 1;
 
-    const forecasts = state.sales_forecasts;
-    if (!forecasts || forecasts.length === 0) return { hasData: false };
+    const budgetYear = (opts && opts.budgetYear) || (window.AquaERP.Store.getActiveYear() + 1);
+    const forecasts = getForecastsForYear(state, budgetYear);
+    if (!forecasts || forecasts.length === 0) return { hasData: false, budgetYear };
 
     const totalFixedOhYear = sum(fa.budget_fixed_oh_quarterly);
     const totalFixedSgaYear = sum(fa.budget_fixed_sga_quarterly);
@@ -829,7 +842,8 @@
     const maxHours = Number(state.production_policies.quarterly_max_machine_hours[qIdx]) || 0;
 
     // Tính giờ máy đang dùng cho đơn hàng thường của quý đó
-    const qForecasts = state.sales_forecasts.filter((f) => Number(f.quarter) === qIdx + 1);
+    const budgetYear = window.AquaERP.Store.getActiveYear() + 1;
+    const qForecasts = getForecastsForYear(state, budgetYear).filter((f) => Number(f.quarter) === qIdx + 1);
     const usedHours = sum(qForecasts, (f) => f.forecast_qty * getBom(state, f.sku_id).std_machine_hours);
     const idleHours = Math.max(0, maxHours - usedHours);
 
@@ -961,8 +975,9 @@
   // #8: Tối ưu sản xuất khi giới hạn giờ máy (Mùa cao điểm - Q2 hoặc Q3)
   function computeConstrainedResource(state, overrides) {
     const q = overrides && overrides.quarter ? Number(overrides.quarter) : 2;
-    const qForecasts = state.sales_forecasts.filter((f) => Number(f.quarter) === q);
-    if (qForecasts.length === 0) return { hasData: false };
+    const budgetYear = window.AquaERP.Store.getActiveYear() + 1;
+    const qForecasts = getForecastsForYear(state, budgetYear).filter((f) => Number(f.quarter) === q);
+    if (qForecasts.length === 0) return { hasData: false, budgetYear };
 
     const defaultMaxH = Number(state.production_policies.quarterly_max_machine_hours[q - 1]) || 0;
     const maxHours = overrides && overrides.maxHours !== undefined ? overrides.maxHours : defaultMaxH;
