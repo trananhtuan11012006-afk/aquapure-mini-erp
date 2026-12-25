@@ -52,38 +52,42 @@
   // ==================== TRANG CHỦ TỔNG QUAN ====================
   function renderHome(container) {
     const state = Store.getState();
-    const bctc = Engine.computeBCTC(state, "year");
-    const closedCount = state.periods.filter((p) => p.status === "CLOSED").length;
+    const activeYear = Store.getActiveYear();
+    const budgetYear = activeYear + 1;
+    const yearPeriods = state.periods.filter((p) => Number(p.year) === activeYear);
+    const yearPids = new Set(yearPeriods.map((p) => p.period_id));
+    const bctc = Engine.computeBCTC(state, "year", activeYear);
+    const closedCount = yearPeriods.filter((p) => p.status === "CLOSED").length;
     const totalEntries =
-      state.sales_entries.length +
-      state.procurement_entries.length +
-      state.production_logs.length +
-      state.hr_timesheets.length +
-      state.finance_ledger.length;
+      state.sales_entries.filter((r) => yearPids.has(r.period_id)).length +
+      state.procurement_entries.filter((r) => yearPids.has(r.period_id)).length +
+      state.production_logs.filter((r) => yearPids.has(r.period_id)).length +
+      state.hr_timesheets.filter((r) => yearPids.has(r.period_id)).length +
+      state.finance_ledger.filter((r) => yearPids.has(r.period_id)).length;
 
     container.innerHTML = `
       <div class="callout">
-        <strong>Hệ thống Quản trị Nội bộ AquaPure Việt Nam</strong> — Tích hợp dữ liệu từ 5 phòng ban qua quy trình Chốt kỳ để tổng hợp Báo cáo tài chính năm 2026, lập Dự toán năm 2027 và hỗ trợ ra quyết định điều hành.
+        <strong>Hệ thống Quản trị Nội bộ AquaPure Việt Nam</strong> — Đang xem dữ liệu <strong>Năm tài chính ${activeYear}</strong> (Dự toán cho <strong>Năm ${budgetYear}</strong>). Chọn Năm khác ở góc trên hoặc vào <em>Quản lý Kỳ kế toán</em> để mở năm mới.
       </div>
 
       <div class="grid-4 mb-3">
         <div class="kpi-card">
-          <div class="kpi-label">Kỳ kế toán năm 2026 đã khóa sổ</div>
-          <div class="kpi-value kpi-primary">${closedCount} / ${state.periods.length}</div>
-          <div class="kpi-sub">Chu kỳ 12 tháng năm 2026</div>
+          <div class="kpi-label">Kỳ kế toán năm ${activeYear} đã khóa sổ</div>
+          <div class="kpi-value kpi-primary">${closedCount} / ${yearPeriods.length}</div>
+          <div class="kpi-sub">Chu kỳ 12 tháng năm ${activeYear}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Tổng chứng từ 5 phòng ban</div>
+          <div class="kpi-label">Tổng chứng từ gốc năm ${activeYear}</div>
           <div class="kpi-value">${Store.fmtNum(totalEntries)}</div>
-          <div class="kpi-sub">${totalEntries === 0 ? "Chưa có dữ liệu" : "Đã đồng bộ trên hệ thống"}</div>
+          <div class="kpi-sub">${totalEntries === 0 ? "Chưa có chứng từ — sẵn sàng nhập liệu" : "Đã đồng bộ trên Supabase"}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Doanh thu năm 2026 (Thực tế)</div>
+          <div class="kpi-label">Doanh thu năm ${activeYear} (Thực tế)</div>
           <div class="kpi-value">${bctc.hasData ? Store.fmtTrieu(bctc.totalRevenue) : "0 trđ"}</div>
           <div class="kpi-sub">${bctc.hasData ? Store.fmtNum(bctc.totalQtySold) + " chai tiêu thụ" : "Chưa có số liệu bán hàng"}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Lợi nhuận HĐ SXKD năm 2026</div>
+          <div class="kpi-label">Lợi nhuận HĐ SXKD năm ${activeYear}</div>
           <div class="kpi-value ${bctc.operatingProfit >= 0 ? "kpi-good" : "kpi-bad"}">${bctc.hasData ? Store.fmtTrieu(bctc.operatingProfit) : "0 trđ"}</div>
           <div class="kpi-sub">${bctc.hasData ? "Tỷ lệ số dư đảm phí: " + Store.fmtPct(bctc.cmRatio) : "Chờ dữ liệu 5 phòng ban"}</div>
         </div>
@@ -120,22 +124,23 @@
   // ==================== #BCTC ====================
   function renderBCTC(container) {
     const state = Store.getState();
-    const res = Engine.computeBCTC(state, uiState.bctcScope);
+    const activeYear = Store.getActiveYear();
+    const res = Engine.computeBCTC(state, uiState.bctcScope, activeYear);
 
     container.innerHTML = `
       ${lineageBar(["Phòng Kinh doanh", "Phòng Mua hàng & Kho", "Xưởng Sản xuất & QC", "Phòng Nhân sự", "Phòng Kế toán TC"])}
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Báo cáo Kết quả Kinh doanh — Năm 2026</h2>
+            <h2 class="card-title">Báo cáo Kết quả Kinh doanh — Năm ${activeYear}</h2>
             <p class="card-desc">Tổng hợp theo số dư đảm phí và cơ cấu đóng góp từng dòng sản phẩm</p>
           </div>
           <select class="select-input" id="selBctcScope">
-            <option value="year" ${uiState.bctcScope === "year" ? "selected" : ""}>Cả năm 2026</option>
-            <option value="Q1" ${uiState.bctcScope === "Q1" ? "selected" : ""}>Quý 1/2026</option>
-            <option value="Q2" ${uiState.bctcScope === "Q2" ? "selected" : ""}>Quý 2/2026</option>
-            <option value="Q3" ${uiState.bctcScope === "Q3" ? "selected" : ""}>Quý 3/2026</option>
-            <option value="Q4" ${uiState.bctcScope === "Q4" ? "selected" : ""}>Quý 4/2026</option>
+            <option value="year" ${uiState.bctcScope === "year" ? "selected" : ""}>Cả năm ${activeYear}</option>
+            <option value="Q1" ${uiState.bctcScope === "Q1" ? "selected" : ""}>Quý 1/${activeYear}</option>
+            <option value="Q2" ${uiState.bctcScope === "Q2" ? "selected" : ""}>Quý 2/${activeYear}</option>
+            <option value="Q3" ${uiState.bctcScope === "Q3" ? "selected" : ""}>Quý 3/${activeYear}</option>
+            <option value="Q4" ${uiState.bctcScope === "Q4" ? "selected" : ""}>Quý 4/${activeYear}</option>
           </select>
         </div>
 
@@ -324,13 +329,15 @@
   // ==================== #2. DỰ TOÁN TỔNG THỂ 4 QUÝ & DÒNG TIỀN ====================
   function renderBudget(container) {
     const state = Store.getState();
-    const res = Engine.computeMasterBudget(state, { collectCurrentPct: uiState.budgetCollectCurr });
+    const activeYear = Store.getActiveYear();
+    const budgetYear = activeYear + 1;
+    const res = Engine.computeMasterBudget(state, { budgetYear, collectCurrentPct: uiState.budgetCollectCurr });
 
     container.innerHTML = `
       ${lineageBar(["Dữ liệu nền", "Kinh doanh", "Sản xuất", "Mua hàng", "Nhân sự", "Kế toán TC"])}
-      ${!res.hasData ? `<div class="card">${emptyBox("Chưa có dữ liệu Dự báo bán hàng 4 quý", "Vào Phòng Kinh doanh → Tab 2 (Kế hoạch) để nhập Dự báo 4 quý hoặc nạp bộ dữ liệu mẫu JSON.")}</div>` : `
+      ${!res.hasData ? `<div class="card">${emptyBox(`Chưa có dữ liệu Dự báo bán hàng cho Năm ${budgetYear}`, `Vào Phòng Kinh doanh → Tab 2 (Kế hoạch) để nhập Dự báo 4 quý năm ${budgetYear}.`)}</div>` : `
         <div class="callout">
-          <strong>Kỳ dự toán: Năm 2027 (Quý 1 – Quý 4/2027).</strong> Số liệu được lập tự động dựa trên số dư tồn kho & công nợ cuối năm 2026 chuyển sang, kết hợp với Dự báo bán hàng 2027 và Định mức chuẩn của 5 phòng ban.
+          <strong>Kỳ dự toán: Năm ${budgetYear} (Quý 1 – Quý 4/${budgetYear}).</strong> Số liệu được lập tự động dựa trên số dư tồn kho & công nợ cuối năm ${activeYear} chuyển sang, kết hợp với Dự báo bán hàng năm ${budgetYear} và Định mức chuẩn của 5 phòng ban.
         </div>
 
         <div class="whatif-panel">
@@ -344,9 +351,9 @@
 
         <div class="card">
           <div class="tabs">
-            <button class="tab-btn ${uiState.budgetTab === "cash" ? "active" : ""}" data-bt="cash">Dự toán Tiền mặt 2027</button>
-            <button class="tab-btn ${uiState.budgetTab === "ops" ? "active" : ""}" data-bt="ops">Dự toán Vận hành 2027 (Tiêu thụ, SX, Vật tư, Lương, SXC)</button>
-            <button class="tab-btn ${uiState.budgetTab === "fs" ? "active" : ""}" data-bt="fs">Báo cáo Tài chính Dự toán 2027</button>
+            <button class="tab-btn ${uiState.budgetTab === "cash" ? "active" : ""}" data-bt="cash">Dự toán Tiền mặt ${budgetYear}</button>
+            <button class="tab-btn ${uiState.budgetTab === "ops" ? "active" : ""}" data-bt="ops">Dự toán Vận hành ${budgetYear} (Tiêu thụ, SX, Vật tư, Lương, SXC)</button>
+            <button class="tab-btn ${uiState.budgetTab === "fs" ? "active" : ""}" data-bt="fs">Báo cáo Tài chính Dự toán ${budgetYear}</button>
           </div>
           <div id="budgetTabContent"></div>
         </div>
@@ -370,15 +377,15 @@
     if (uiState.budgetTab === "cash") {
       const totalBorrow = res.cashBudget.reduce((a, c) => a + c.borrow, 0);
       box.innerHTML = `
-        <div class="chart-box mb-3">${Charts.renderCashFlowChart(res.cashBudget)}</div>
-        ${totalBorrow > 0 ? `<div class="callout callout-warn"><strong>Cảnh báo dòng tiền năm 2027:</strong> Hệ thống phát hiện quý có tồn quỹ dưới mức tối thiểu và tự động đề xuất vay ngắn hạn tổng cộng <strong>${Store.fmtTrieu(totalBorrow)}</strong>.</div>` : `<div class="callout callout-good">Dòng tiền 4 quý năm 2027 an toàn, không cần vay bổ sung.</div>`}
+        <div class="chart-box mb-3">${Charts.renderCashFlowChart(res.cashBudget, budgetYear)}</div>
+        ${totalBorrow > 0 ? `<div class="callout callout-warn"><strong>Cảnh báo dòng tiền năm ${budgetYear}:</strong> Hệ thống phát hiện quý có tồn quỹ dưới mức tối thiểu và tự động đề xuất vay ngắn hạn tổng cộng <strong>${Store.fmtTrieu(totalBorrow)}</strong>.</div>` : `<div class="callout callout-good">Dòng tiền 4 quý năm ${budgetYear} an toàn, không cần vay bổ sung.</div>`}
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Chỉ tiêu dòng tiền (triệu VNĐ)</th><th class="num">Quý 1/2027</th><th class="num">Quý 2/2027</th><th class="num">Quý 3/2027</th><th class="num">Quý 4/2027</th></tr>
+              <tr><th>Chỉ tiêu dòng tiền (triệu VNĐ)</th><th class="num">Quý 1/${budgetYear}</th><th class="num">Quý 2/${budgetYear}</th><th class="num">Quý 3/${budgetYear}</th><th class="num">Quý 4/${budgetYear}</th></tr>
             </thead>
             <tbody>
-              <tr><td>Tiền tồn đầu quý (Q1 chuyển từ cuối năm 2026)</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.begCash)}</td>`).join("")}</tr>
+              <tr><td>Tiền tồn đầu quý (Q1 chuyển từ cuối năm ${activeYear})</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.begCash)}</td>`).join("")}</tr>
               <tr><td>Tiền thu từ khách hàng</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.receipts)}</td>`).join("")}</tr>
               <tr class="row-highlight"><td>Tổng tiền sẵn có trong quý</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.available)}</td>`).join("")}</tr>
               <tr><td>Chi trả nhà cung cấp vật tư</td>${res.cashBudget.map((c) => `<td class="num">${Store.fmtTrieu(c.payMat)}</td>`).join("")}</tr>
@@ -400,7 +407,7 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Chỉ tiêu dự toán bộ phận</th><th class="num">Quý 1/2027</th><th class="num">Quý 2/2027</th><th class="num">Quý 3/2027</th><th class="num">Quý 4/2027</th></tr>
+              <tr><th>Chỉ tiêu dự toán bộ phận</th><th class="num">Quý 1/${budgetYear}</th><th class="num">Quý 2/${budgetYear}</th><th class="num">Quý 3/${budgetYear}</th><th class="num">Quý 4/${budgetYear}</th></tr>
             </thead>
             <tbody>
               <tr><td>Sản lượng tiêu thụ dự kiến (chai)</td>${res.quarters.map((q) => `<td class="num">${Store.fmtNum(q.salesQty)}</td>`).join("")}</tr>
@@ -422,7 +429,7 @@
       box.innerHTML = `
         <div class="grid-2">
           <div>
-            <h3 class="card-title mb-3">Báo cáo KQKD Dự toán — Cả năm 2027</h3>
+            <h3 class="card-title mb-3">Báo cáo KQKD Dự toán — Cả năm ${budgetYear}</h3>
             <div class="table-wrap">
               <table>
                 <tbody>
@@ -437,7 +444,7 @@
             </div>
           </div>
           <div>
-            <h3 class="card-title mb-3">Bảng Cân đối Kế toán Dự toán — Cuối năm 2027</h3>
+            <h3 class="card-title mb-3">Bảng Cân đối Kế toán Dự toán — Cuối năm ${budgetYear}</h3>
             <div class="table-wrap">
               <table>
                 <tbody>
