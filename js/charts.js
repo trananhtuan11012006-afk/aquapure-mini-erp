@@ -83,7 +83,7 @@
         <rect x="${gx - barW * 1.6}" y="${sy(c.receipts)}" width="${barW}" height="${hIn}" rx="3" fill="#0284c7" />
         <rect x="${gx - barW * 0.5}" y="${sy(c.totalOut)}" width="${barW}" height="${hOut}" rx="3" fill="#f97316" />
         <rect x="${gx + barW * 0.6}" y="${sy(c.endCash)}" width="${barW}" height="${hEnd}" rx="3" fill="#16a34a" />
-        <text x="${gx}" y="${H - 12}" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Quý ${c.q}</text>
+        <text x="${gx}" y="${H - 12}" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Q${c.q}/2027</text>
         <text x="${gx + barW * 1.1}" y="${sy(c.endCash) - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">${fmtShort(c.endCash)}</text>
       `;
     });
