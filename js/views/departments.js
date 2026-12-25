@@ -231,12 +231,14 @@
         });
       },
       (body, state, locked) => {
+        const budgetYear = Store.getActiveYear() + 1;
         const so = state.special_orders;
-        const collectCurr = state.sales_forecasts[0] ? state.sales_forecasts[0].collect_current_pct : 60;
+        const yearFc = state.sales_forecasts.filter((f) => (Number(f.budget_year) || 2027) === budgetYear);
+        const collectCurr = yearFc[0] ? yearFc[0].collect_current_pct : 60;
         const gridRows = [];
         [1, 2, 3, 4].forEach((q) => {
           state.products.forEach((p) => {
-            const ex = state.sales_forecasts.find((f) => Number(f.quarter) === q && f.sku_id === p.sku_id);
+            const ex = yearFc.find((f) => Number(f.quarter) === q && f.sku_id === p.sku_id);
             gridRows.push({
               quarter: q,
               sku_id: p.sku_id,
@@ -249,7 +251,7 @@
         });
 
         body.innerHTML = `
-          <h3 class="card-title mb-3">Dự báo bán hàng 4 Quý — Năm 2027</h3>
+          <h3 class="card-title mb-3">Dự báo bán hàng 4 Quý — Năm ${budgetYear}</h3>
           <div class="form-grid mb-3">
             <div class="field-group">
               <label>Tỷ lệ thu tiền ngay trong quý (%)</label>
@@ -264,7 +266,7 @@
             <table>
               <thead>
                 <tr>
-                  <th>Quý (2027)</th>
+                  <th>Quý (${budgetYear})</th>
                   <th>Sản phẩm</th>
                   <th class="num">SL bán dự kiến (chai)</th>
                   <th class="num">Giá bán dự kiến (đ/chai)</th>
@@ -274,7 +276,7 @@
               <tbody>
                 ${gridRows.map((r) => `
                   <tr data-q="${r.quarter}" data-sku="${r.sku_id}">
-                    <td><strong>Quý ${r.quarter}/2027</strong></td>
+                    <td><strong>Quý ${r.quarter}/${budgetYear}</strong></td>
                     <td>${r.sku_id} — ${r.sku_name}</td>
                     <td><input class="num-input ff-qty" type="number" ${locked ? "disabled" : ""} value="${r.forecast_qty}" /></td>
                     <td><input class="num-input ff-price" type="number" step="50" ${locked ? "disabled" : ""} value="${r.forecast_price}" /></td>
@@ -294,9 +296,9 @@
               </select>
             </div>
             <div class="field-group">
-              <label>Quý thực hiện (2027)</label>
+              <label>Quý thực hiện (${budgetYear})</label>
               <select class="select-input w-full" id="soQuarter" ${locked ? "disabled" : ""}>
-                ${[1, 2, 3, 4].map((q) => `<option value="${q}" ${Number(so.quarter) === q ? "selected" : ""}>Quý ${q}/2027</option>`).join("")}
+                ${[1, 2, 3, 4].map((q) => `<option value="${q}" ${Number(so.quarter) === q ? "selected" : ""}>Quý ${q}/${budgetYear}</option>`).join("")}
               </select>
             </div>
             <div class="field-group">
@@ -317,6 +319,7 @@
         return () => {
           Store.updateState((s) => {
             const cc = Number(body.querySelector("#fCollectCurr").value) || 60;
+            const others = s.sales_forecasts.filter((f) => (Number(f.budget_year) || 2027) !== budgetYear);
             const list = [];
             body.querySelectorAll("tbody tr").forEach((tr) => {
               const q = Number(tr.dataset.q);
@@ -325,13 +328,13 @@
               const vr = Number(tr.querySelector(".ff-var").value) || 0;
               if (qty > 0 || price > 0) {
                 list.push({
-                  quarter: q, sku_id: tr.dataset.sku,
+                  budget_year: budgetYear, quarter: q, sku_id: tr.dataset.sku,
                   forecast_qty: qty, forecast_price: price, forecast_var_selling_rate: vr,
                   collect_current_pct: cc, collect_next_pct: 100 - cc,
                 });
               }
             });
-            s.sales_forecasts = list;
+            s.sales_forecasts = others.concat(list);
             s.special_orders = {
               sku_id: body.querySelector("#soSku").value,
               quarter: Number(body.querySelector("#soQuarter").value) || 4,
