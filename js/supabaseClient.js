@@ -95,7 +95,7 @@
       ]),
       submissions,
       sales_entries: numify(salesRes.data, ["actual_qty", "actual_price", "actual_var_selling_cost"]),
-      sales_forecasts: numify(fcRes.data, ["quarter", "forecast_qty", "forecast_price", "forecast_var_selling_rate", "collect_current_pct", "collect_next_pct"]),
+      sales_forecasts: numify(fcRes.data, ["budget_year", "quarter", "forecast_qty", "forecast_price", "forecast_var_selling_rate", "collect_current_pct", "collect_next_pct"]),
       procurement_entries: numify(procRes.data, ["purchased_qty", "actual_unit_price", "inbound_freight_cost", "ending_stock_qty"]),
       production_logs: numify(prodRes.data, ["good_output_qty", "defect_qty", "actual_vo_used", "actual_machine_hours", "ending_fg_qty"]),
       hr_timesheets: numify(hrRes.data, ["actual_labor_hours", "actual_labor_cost", "indirect_salary_cost"]),
@@ -167,6 +167,7 @@
 
   async function syncSalesForecasts(rows) {
     const clean = rows.map((r) => ({
+      budget_year: Number(r.budget_year) || 2027,
       quarter: r.quarter,
       sku_id: r.sku_id,
       forecast_qty: r.forecast_qty,
@@ -175,7 +176,25 @@
       collect_current_pct: r.collect_current_pct,
       collect_next_pct: r.collect_next_pct,
     }));
-    await upsertTable("sales_forecasts", clean, "quarter,sku_id");
+    await upsertTable("sales_forecasts", clean, "budget_year,quarter,sku_id");
+  }
+
+  async function createFiscalYear(year) {
+    const y = Number(year);
+    const newPeriods = [];
+    for (let m = 1; m <= 12; m++) {
+      const mm = String(m).padStart(2, "0");
+      newPeriods.push({
+        period_id: `${y}-T${mm}`,
+        year: y,
+        quarter: Math.ceil(m / 3),
+        month: m,
+        label: `Tháng ${mm}/${y}`,
+        status: "OPEN",
+      });
+    }
+    await upsertTable("periods", newPeriods, "period_id");
+    return newPeriods;
   }
 
   async function syncProcurementActual(periodId, rows) {
@@ -299,6 +318,7 @@
     deleteVoucher,
     syncBom,
     syncPeriodStatus,
+    createFiscalYear,
     syncSubmission,
     syncPolicy,
     syncSalesActual,
