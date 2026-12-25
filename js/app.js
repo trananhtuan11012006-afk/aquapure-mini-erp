@@ -139,9 +139,17 @@
 
   function renderPeriodControl() {
     const state = Store.getState();
+    const activeYear = Store.getActiveYear();
+    const years = Store.getAvailableYears();
+    const yearSel = document.getElementById("globalYearSelect");
     const sel = document.getElementById("globalPeriodSelect");
     const badge = document.getElementById("globalPeriodBadge");
-    sel.innerHTML = state.periods.map((p) => `<option value="${p.period_id}" ${p.period_id === state.active_period_id ? "selected" : ""}>${p.label}</option>`).join("");
+
+    if (yearSel) {
+      yearSel.innerHTML = years.map((y) => `<option value="${y}" ${y === activeYear ? "selected" : ""}>Năm ${y}</option>`).join("");
+    }
+    const yearPeriods = state.periods.filter((p) => Number(p.year) === activeYear);
+    sel.innerHTML = yearPeriods.map((p) => `<option value="${p.period_id}" ${p.period_id === state.active_period_id ? "selected" : ""}>${p.label}</option>`).join("");
     const active = Store.getPeriod(state.active_period_id);
     if (active) {
       badge.className = "badge " + (active.status === "CLOSED" ? "badge-closed" : "badge-open");
@@ -230,6 +238,14 @@
       if (!currentUser) return;
       renderPeriodControl();
       renderPage();
+    });
+
+    document.getElementById("globalYearSelect").addEventListener("change", (e) => {
+      const y = Number(e.target.value);
+      Store.updateState((s) => {
+        const firstOfYear = s.periods.find((p) => Number(p.year) === y);
+        if (firstOfYear) s.active_period_id = firstOfYear.period_id;
+      });
     });
 
     document.getElementById("globalPeriodSelect").addEventListener("change", (e) => {
