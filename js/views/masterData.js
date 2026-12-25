@@ -143,14 +143,28 @@
 
   function renderMasterPeriods(container) {
     const state = Store.getState();
+    const activeYear = Store.getActiveYear();
+    const years = Store.getAvailableYears();
+    const nextYear = (years.length ? years[years.length - 1] : 2026) + 1;
+    const yearPeriods = state.periods.filter((p) => Number(p.year) === activeYear);
+
     container.innerHTML = `
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Danh sách Kỳ kế toán (12 tháng năm 2026)</h2>
-            <p class="card-desc">Bấm vào từng kỳ để chuyển sang làm việc hoặc kiểm tra trạng thái khóa sổ</p>
+            <h2 class="card-title">Quản lý Kỳ kế toán — Năm ${activeYear}</h2>
+            <p class="card-desc">Dữ liệu các năm cũ được lưu trữ nguyên vẹn trên Supabase để đối chiếu dài hạn. Bấm mở năm mới để sinh thêm 12 kỳ kế toán.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input class="num-input" id="inpNewFiscalYear" type="number" min="2020" max="2050" style="width:100px;" value="${nextYear}" />
+            <button class="btn btn-primary" id="btnCreateFiscalYear">+ Mở năm tài chính mới</button>
           </div>
         </div>
+
+        <div class="tabs">
+          ${years.map((y) => `<button class="tab-btn ${y === activeYear ? "active" : ""} btn-year-tab" data-year="${y}">Năm ${y}</button>`).join("")}
+        </div>
+
         <div class="table-wrap">
           <table>
             <thead>
@@ -164,7 +178,7 @@
               </tr>
             </thead>
             <tbody>
-              ${state.periods.map((p) => {
+              ${yearPeriods.map((p) => {
                 const doneCount = window.AquaERP.DEPARTMENTS.filter((d) => {
                   const st = Store.getDeptSubmissionStatus(p.period_id, d.key);
                   return st === "SUBMITTED" || st === "LOCKED";
@@ -176,7 +190,7 @@
                   <tr>
                     <td><strong>${p.period_id}</strong></td>
                     <td>${p.label}</td>
-                    <td>Quý ${p.quarter}</td>
+                    <td>Quý ${p.quarter}/${p.year}</td>
                     <td>${badge}</td>
                     <td>${doneCount} / 5 phòng đã nộp</td>
                     <td>
@@ -192,6 +206,35 @@
         </div>
       </div>
     `;
+
+    container.querySelectorAll(".btn-year-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const y = Number(btn.dataset.year);
+        Store.updateState((s) => {
+          const first = s.periods.find((p) => Number(p.year) === y);
+          if (first) s.active_period_id = first.period_id;
+        });
+      });
+    });
+
+    container.querySelector("#btnCreateFiscalYear").addEventListener("click", async () => {
+      const y = Number(container.querySelector("#inpNewFiscalYear").value);
+      if (!y || y < 2020 || y > 2050) return;
+      if (years.includes(y)) {
+        window.AquaERP.App.toast(`Năm tài chính ${y} đã tồn tại!`, "error");
+        return;
+      }
+      try {
+        const created = await window.AquaERP.Cloud.createFiscalYear(y);
+        Store.updateState((s) => {
+          s.periods = s.periods.concat(created).sort((a, b) => a.period_id.localeCompare(b.period_id));
+          s.active_period_id = created[0].period_id;
+        });
+        window.AquaERP.App.toast(`Đã khởi tạo 12 kỳ kế toán Năm ${y} trên Supabase!`, "success");
+      } catch (err) {
+        window.AquaERP.App.toast("Lỗi khởi tạo năm mới: " + (err.message || err), "error");
+      }
+    });
 
     container.querySelectorAll(".btn-select-period").forEach((btn) => {
       btn.addEventListener("click", () => {
