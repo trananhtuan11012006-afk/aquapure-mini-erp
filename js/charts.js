@@ -62,7 +62,8 @@
   }
 
   // 2. Biểu đồ dòng tiền 4 Quý (Thu, Chi, Tồn quỹ cuối quý)
-  function renderCashFlowChart(cashBudget) {
+  function renderCashFlowChart(cashBudget, budgetYear) {
+    const yr = budgetYear || 2027;
     const W = 680, H = 260, padL = 68, padR = 24, padT = 26, padB = 38;
     const maxVal = Math.max(
       ...cashBudget.flatMap((c) => [c.receipts, c.totalOut, c.endCash]),
@@ -83,7 +84,7 @@
         <rect x="${gx - barW * 1.6}" y="${sy(c.receipts)}" width="${barW}" height="${hIn}" rx="3" fill="#0284c7" />
         <rect x="${gx - barW * 0.5}" y="${sy(c.totalOut)}" width="${barW}" height="${hOut}" rx="3" fill="#f97316" />
         <rect x="${gx + barW * 0.6}" y="${sy(c.endCash)}" width="${barW}" height="${hEnd}" rx="3" fill="#16a34a" />
-        <text x="${gx}" y="${H - 12}" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Q${c.q}/2027</text>
+        <text x="${gx}" y="${H - 12}" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Q${c.q}/${yr}</text>
         <text x="${gx + barW * 1.1}" y="${sy(c.endCash) - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">${fmtShort(c.endCash)}</text>
       `;
     });
