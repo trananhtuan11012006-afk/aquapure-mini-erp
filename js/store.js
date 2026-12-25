@@ -209,6 +209,16 @@
     return state.periods.find((p) => p.period_id === pid) || state.periods[0];
   }
 
+  function getActiveYear() {
+    const p = getPeriod(state.active_period_id);
+    return p ? Number(p.year) : 2026;
+  }
+
+  function getAvailableYears() {
+    const set = new Set((state.periods || []).map((p) => Number(p.year)));
+    return Array.from(set).sort((a, b) => a - b);
+  }
+
   function getDeptSubmissionStatus(periodId, deptKey) {
     const period = getPeriod(periodId);
     if (period && period.status === "CLOSED") return "LOCKED";
@@ -261,6 +271,8 @@
     resetState,
     subscribe,
     getPeriod,
+    getActiveYear,
+    getAvailableYears,
     getDeptSubmissionStatus,
     setDeptSubmissionStatus,
     uid,
