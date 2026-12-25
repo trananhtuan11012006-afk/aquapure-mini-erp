@@ -69,7 +69,7 @@
     const state = Store.getState();
     container.innerHTML = `
       <div class="callout">
-        <strong>Bảng Định mức chuẩn</strong> do Kế toán trưởng & Kỹ thuật thiết lập. Dùng trực tiếp cho <em>Dự toán 4 quý (#2)</em>, <em>Định giá dài hạn (#3)</em>, <em>Kiểm soát biến động (#4)</em> và <em>Tối ưu giờ máy (#8)</em>.
+        <strong>Định mức kỹ thuật & Chi phí chuẩn</strong> làm cơ sở tính giá thành định mức, lập dự toán năm 2027, đánh giá biến động và tối ưu công suất.
       </div>
       <div class="card">
         <div class="card-header">
