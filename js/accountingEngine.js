@@ -49,13 +49,13 @@
 
   // Tách chi phí hỗn hợp (Chương 3): Cực đại – Cực tiểu & Bình phương bé nhất
   function separateMixedCost(state, method) {
-    // Gom các kỳ có cả số giờ máy thực tế > 0 và chi phí điện & bảo trì > 0
+    // Gom các kỳ có cả số giờ máy thực tế > 0 và tổng chi phí điện & bảo trì > 0 (cộng dồn nhiều chứng từ/tháng)
     const points = [];
     state.periods.forEach((p) => {
       const logs = state.production_logs.filter((l) => l.period_id === p.period_id);
-      const fin = state.finance_ledger.find((f) => f.period_id === p.period_id);
+      const finRows = state.finance_ledger.filter((f) => f.period_id === p.period_id);
       const x = sum(logs, (l) => l.actual_machine_hours);
-      const y = fin ? Number(fin.mixed_utility_maint_cost) || 0 : 0;
+      const y = sum(finRows, (f) => f.mixed_utility_maint_cost);
       if (x > 0 && y > 0) {
         points.push({ period_id: p.period_id, label: p.label, x, y });
       }
@@ -204,7 +204,8 @@
     const fixedOh = sum(fins, (f) => f.actual_fixed_oh_total);
     const fixedSga = sum(fins, (f) => f.actual_fixed_sga_total);
     const indirectSalary = sum(hrs, (h) => h.indirect_salary_cost);
-    const mixedFixed = mixed.hasData ? mixed.a * fins.length : sum(fins, (f) => f.mixed_utility_maint_cost);
+    const distinctMonths = new Set(fins.map((f) => f.period_id)).size || pids.length;
+    const mixedFixed = mixed.hasData ? mixed.a * distinctMonths : sum(fins, (f) => f.mixed_utility_maint_cost);
     const totalFixedCost = fixedOh + fixedSga + indirectSalary + mixedFixed;
     const operatingProfit = totalCM - totalFixedCost;
 
@@ -749,7 +750,8 @@
 
     // 4. Biến động Định phí SXC
     const actualFixedOh = sum(fins, (f) => f.actual_fixed_oh_total);
-    const monthRatio = fins.length / 12;
+    const distinctFinMonths = new Set(fins.map((f) => f.period_id)).size;
+    const monthRatio = distinctFinMonths / 12;
     const budgetFixedOh = sum(state.finance_assumptions.budget_fixed_oh_quarterly) * (monthRatio || 1);
     const allocatedFixedOh = stdMachHours * stdFixedOhRate;
     const fohSpend = actualFixedOh - budgetFixedOh;
