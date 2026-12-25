@@ -59,12 +59,12 @@
 
     const can = (dept) => role === "admin" || role === dept;
     const [salesRes, fcRes, procRes, prodRes, hrRes, finRes] = await Promise.all([
-      can("sales") ? client.from("sales_entries").select("*") : Promise.resolve({ data: [] }),
+      can("sales") ? client.from("sales_entries").select("*").order("txn_date", { ascending: false }) : Promise.resolve({ data: [] }),
       can("sales") ? client.from("sales_forecasts").select("*") : Promise.resolve({ data: [] }),
-      can("procurement") ? client.from("procurement_entries").select("*") : Promise.resolve({ data: [] }),
-      can("production") ? client.from("production_logs").select("*") : Promise.resolve({ data: [] }),
-      can("hr") ? client.from("hr_timesheets").select("*") : Promise.resolve({ data: [] }),
-      can("finance") ? client.from("finance_ledger").select("*") : Promise.resolve({ data: [] }),
+      can("procurement") ? client.from("procurement_entries").select("*").order("txn_date", { ascending: false }) : Promise.resolve({ data: [] }),
+      can("production") ? client.from("production_logs").select("*").order("txn_date", { ascending: false }) : Promise.resolve({ data: [] }),
+      can("hr") ? client.from("hr_timesheets").select("*").order("txn_date", { ascending: false }) : Promise.resolve({ data: [] }),
+      can("finance") ? client.from("finance_ledger").select("*").order("txn_date", { ascending: false }) : Promise.resolve({ data: [] }),
     ]);
 
     const submissions = {};
@@ -273,6 +273,19 @@
     })), "period_id");
   }
 
+  async function insertVoucher(table, row) {
+    if (!client) throw new Error("Chưa kết nối Supabase.");
+    const { data, error } = await client.from(table).insert(row).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function deleteVoucher(table, id) {
+    if (!client) throw new Error("Chưa kết nối Supabase.");
+    const { error } = await client.from(table).delete().eq("id", id);
+    if (error) throw error;
+  }
+
   window.AquaERP = window.AquaERP || {};
   window.AquaERP.Cloud = {
     isConfigured: !!client,
@@ -282,6 +295,8 @@
     getUserRole,
     getUserFullName,
     pullAll,
+    insertVoucher,
+    deleteVoucher,
     syncBom,
     syncPeriodStatus,
     syncSubmission,
