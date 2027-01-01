@@ -93,7 +93,15 @@
       setCloudStatus("↻ Đang đồng bộ...");
       const patch = await Cloud.pullAll(currentRole);
       if (patch) {
-        Store.replaceState(Object.assign({}, Store.getState(), patch));
+        const cur = Store.getState();
+        const merged = Object.assign({}, cur, patch);
+        // Nếu kỳ đang chọn đã khóa sổ, tự động ưu tiên chọn kỳ đang mở gần nhất để thấy ngay ô nhập liệu
+        const curPeriod = (merged.periods || []).find((p) => p.period_id === merged.active_period_id);
+        if (!curPeriod || curPeriod.status === "CLOSED") {
+          const openPeriod = (merged.periods || []).find((p) => p.status === "OPEN");
+          if (openPeriod) merged.active_period_id = openPeriod.period_id;
+        }
+        Store.replaceState(merged);
       }
       setCloudStatus("☁ Đã đồng bộ Supabase");
       if (showToast) toast("Đã tải dữ liệu mới nhất từ Supabase!", "success");
