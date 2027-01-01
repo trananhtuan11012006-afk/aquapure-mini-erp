@@ -68,6 +68,7 @@
     let savePlanFn = null;
     if (activeSubTab === "actual") {
       renderActual(body, state, pid, period, locked);
+      bindJumpOpen(body);
     } else {
       savePlanFn = renderPlan(body, state, locked);
     }
@@ -107,6 +108,25 @@
 
     if (btnDraft) btnDraft.addEventListener("click", () => persistPlan(null));
     if (btnSubmit) btnSubmit.addEventListener("click", () => persistPlan("SUBMITTED"));
+  }
+
+  function lockedBanner(state, period, docName) {
+    const openP = (state.periods || []).find((p) => p.status === "OPEN");
+    return `
+      <div class="callout callout-warn flex items-center justify-between" style="flex-wrap:wrap;gap:10px;">
+        <span>Kỳ <strong>${period.label}</strong> đã khóa sổ nên tạm ẩn ô nhập ${docName} mới (chỉ xem lịch sử).</span>
+        ${openP ? `<button type="button" class="btn btn-sm btn-primary btn-jump-open" data-pid="${openP.period_id}">Chuyển sang ${openP.label} (Đang mở) để nhập liệu</button>` : ""}
+      </div>
+    `;
+  }
+
+  function bindJumpOpen(body) {
+    const btn = body.querySelector(".btn-jump-open");
+    if (btn) {
+      btn.addEventListener("click", () => {
+        Store.updateState((s) => { s.active_period_id = btn.dataset.pid; });
+      });
+    }
   }
 
   // Helper thêm/xóa chứng từ lên Supabase và cập nhật Store
@@ -173,7 +193,7 @@
                 <div class="field-group" style="display:flex;align-items:flex-end;"><button class="btn btn-primary w-full" type="submit">+ Thêm phiếu bán</button></div>
               </form>
             </div>
-          ` : `<div class="callout">Kỳ <strong>${period.label}</strong> đã khóa sổ — chỉ được xem lịch sử chứng từ gốc.</div>`}
+          ` : lockedBanner(state, period, "phiếu bán hàng")}
 
           <div class="table-wrap">
             <table>
@@ -390,7 +410,7 @@
                 <div class="field-group" style="display:flex;align-items:flex-end;"><button class="btn btn-primary w-full" type="submit">+ Thêm phiếu nhập</button></div>
               </form>
             </div>
-          ` : `<div class="callout">Kỳ <strong>${period.label}</strong> đã khóa sổ — chỉ xem lịch sử phiếu nhập kho.</div>`}
+          ` : lockedBanner(state, period, "phiếu nhập kho")}
 
           <div class="table-wrap">
             <table>
@@ -521,7 +541,7 @@
                 <div class="field-group" style="display:flex;align-items:flex-end;"><button class="btn btn-primary w-full" type="submit">+ Thêm phiếu SX</button></div>
               </form>
             </div>
-          ` : `<div class="callout">Kỳ <strong>${period.label}</strong> đã khóa sổ — chỉ xem nhật ký sản xuất.</div>`}
+          ` : lockedBanner(state, period, "phiếu sản xuất")}
 
           <div class="table-wrap">
             <table>
@@ -653,7 +673,7 @@
                 <div class="field-group" style="display:flex;align-items:flex-end;"><button class="btn btn-primary w-full" type="submit">+ Thêm phiếu công</button></div>
               </form>
             </div>
-          ` : `<div class="callout">Kỳ <strong>${period.label}</strong> đã khóa sổ — chỉ xem lịch sử chấm công & bảng lương.</div>`}
+          ` : lockedBanner(state, period, "phiếu chấm công")}
 
           <div class="table-wrap">
             <table>
@@ -778,7 +798,7 @@
                 <div class="field-group" style="display:flex;align-items:flex-end;"><button class="btn btn-primary w-full" type="submit">+ Thêm chứng từ chi phí</button></div>
               </form>
             </div>
-          ` : `<div class="callout">Kỳ <strong>${period.label}</strong> đã khóa sổ — chỉ xem lịch sử chứng từ chi phí.</div>`}
+          ` : lockedBanner(state, period, "chứng từ chi phí")}
 
           <div class="table-wrap">
             <table>
